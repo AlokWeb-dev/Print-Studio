@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Print Studio</title>
+<style>
+:root{--bg:#e9ece8;--pn:#fff;--sub:#f5f7f4;--ink:#1c2420;--mut:#66726b;--ac:#0f6b4f;--ln:#d5dad4}
+@media(prefers-color-scheme:dark){:root{--bg:#141816;--pn:#1f2522;--sub:#272e2a;--ink:#e6ebe7;--mut:#93a098;--ac:#4fc79b;--ln:#33403a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;height:100vh}
+aside{width:430px;max-width:44vw;overflow:auto;background:var(--bg);padding:20px;flex:none;display:flex;flex-direction:column;gap:16px}
+main{flex:1;overflow:auto;padding:0 24px 24px;text-align:center}
+h1{font:600 22px Georgia,serif;margin:0}
+.sec{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px 18px}
+.sec>h2{font:600 16px Georgia,serif;margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline}
+.sec>h2 small{font:13px "Segoe UI",sans-serif;color:var(--mut)}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:38px}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}button:hover{filter:brightness(1.07)}
+input[type=number],select{width:100%;height:38px;padding:4px 10px;background:var(--pn);border:1px solid var(--ln);border-radius:8px}
+input[type=color]{width:42px;height:38px;border:1px solid var(--ln);border-radius:8px;padding:2px;background:var(--pn)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px 14px}.g .w{grid-column:1/3}
+.r{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+label{display:block;font-size:13px;color:var(--mut)}label>input,label>select{margin-top:5px}
+label.k{display:flex;align-items:center;gap:8px;color:var(--ink)}label.k input{margin:0;width:18px;height:18px}
+.sl{margin-top:14px}.sl:first-of-type{margin-top:0}.sl span{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:8px 0 0;accent-color:var(--ac)}
+#list{max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-top:14px}
+#list:empty::before{content:"Abhi koi card nahi. Upar se files add karein.";color:var(--mut);font-size:14px}
+.c{display:flex;gap:12px;align-items:center;border:1px solid var(--ln);background:var(--sub);border-radius:10px;padding:10px;cursor:pointer}
+.c.s{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.c canvas{width:96px;height:64px;background:#ddd;border-radius:6px;flex:none}
+.c div{flex:1;min-width:0;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c div b{color:var(--ink);font-size:14px}
+.c .bt{display:flex;flex-direction:column;gap:6px;flex:none}.c .bt button{padding:2px 9px;min-height:28px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:16px 0 12px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+#pg{padding:0 10px;font-weight:600}
+#pv{max-width:100%;height:auto;max-height:calc(100vh - 110px);box-shadow:0 4px 24px #0003;background:#fff;border-radius:2px}
+#md{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:9}
+#cc{background:#222;touch-action:none;cursor:crosshair;max-width:96vw}
+#drop{border:2px dashed var(--ln);border-radius:10px;padding:22px 14px;text-align:center;color:var(--mut);background:var(--sub)}
+#drop button{margin:8px 0}
+@media(max-width:900px){body{flex-direction:column;height:auto}aside{width:100%;max-width:none}main{overflow:visible}}
+</style></head><body>
+<aside>
+<h1>Print Studio</h1>
+<div class="sec"><h2>1. Files</h2>
+<div id="drop">Files yahan drop karein<br><button id="pick" class="p">Files select karein</button><br><small>JPG, PNG, PDF (password PDF bhi)</small>
+<input type="file" id="fi" multiple accept="image/*,.pdf" hidden></div></div>
+
+<div class="sec"><h2>2. Page layout</h2>
+<div class="g">
+<label class="w">Mode<select id="lm"><option value="pairs">Front + Back (ek row me 2 card)</option><option value="single">Single side (grid)</option></select></label>
+<label class="w">Card size<select id="ps"><option value="85.6,54">ID / Aadhaar / PAN (85.6 × 54 mm)</option><option value="86,54">PVC (86 × 54 mm)</option><option value="35,45">Passport (35 × 45 mm)</option><option value="210,297">A4 (poora page)</option><option value="custom">Custom</option></select></label>
+<label>Width (mm)<input type="number" id="cw" value="85.6" step="0.1"></label>
+<label>Height (mm)<input type="number" id="ch" value="54" step="0.1"></label>
+<label>Margin (mm)<input type="number" id="mg" value="5"></label>
+<label>Gap (mm)<input type="number" id="gp" value="4"></label>
+</div>
+<div class="r"><label class="k"><input type="checkbox" id="mir"> A4 mirror</label>
+<label class="k"><input type="checkbox" id="bd"> PVC border</label>
+<input type="color" id="bc" value="#000000" title="Border colour"><input type="number" id="bt" value="4" style="width:76px" title="Border thickness (px)"></div></div>
+
+<div class="sec"><h2>3. Cards <small id="cnt"></small></h2>
+<div class="r" style="margin-top:0"><button id="aall">Auto crop all</button><button id="clr">Clear all</button></div>
+<div id="list"></div></div>
+
+<div class="sec"><h2>4. Adjust <small>selected card</small></h2>
+<label>Mode<select id="am"><option value="orig">Original</option><option value="gray">Black &amp; White</option><option value="magic">Magic B&amp;W (text clear)</option></select></label>
+<label class="sl">Brightness <span id="vb"></span><input type="range" id="ab" min="-50" max="50" value="0"></label>
+<label class="sl">Contrast <span id="vc"></span><input type="range" id="ac" min="-50" max="80" value="0"></label>
+<label class="sl">Saturation <span id="vs"></span><input type="range" id="as" min="-100" max="100" value="0"></label>
+<div class="r"><button id="aap">Apply to all</button><button id="ars">Reset</button></div></div>
+</aside>
+<main>
+<div class="bar">
+<button id="pp">◀</button><b id="pg" style="padding:5px"></b><button id="pn">▶</button>
+<button class="p" id="ej">Save JPG</button><button class="p" id="ef">Save PDF</button><button class="p" id="ep">Print</button></div>
+<canvas id="pv" width="10" height="10"></canvas>
+</main>
+<div id="md"><canvas id="cc"></canvas>
+<div class="r"><button id="mA">Auto</button><button id="mF">Full image</button><button id="mR">Rotate 90°</button><button class="p" id="mD">Done</button><button id="mC">Cancel</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),DPI=300,mm=v=>Math.round(v*DPI/25.4);
+const S={cards:[],sel:-1,page:0},WURL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function autoPts(c){const k=Math.min(1,400/Math.max(c.width,c.height)),t=cv(Math.round(c.width*k),Math.round(c.height*k)),x=t.getContext('2d');
+ x.drawImage(c,0,0,t.width,t.height);const d=x.getImageData(0,0,t.width,t.height).data;let a=1e9,b=1e9,e=-1,f=-1;
+ for(let y=0;y<t.height;y++)for(let i=0;i<t.width;i++){const p=(y*t.width+i)*4;if(d[p]<235||d[p+1]<235||d[p+2]<235){if(i<a)a=i;if(i>e)e=i;if(y<b)b=y;if(y>f)f=y}}
+ if(e<0||e-a<10||f-b<10)return full(c);a/=k;e/=k;b/=k;f/=k;return[[a,b],[e,b],[e,f],[a,f]]}
+const full=c=>[[0,0],[c.width,0],[c.width,c.height],[0,c.height]];
+function push(c,name){S.cards.push({src:c,name,pts:autoPts(c),adj:{b:0,c:0,s:0,m:'orig'}});S.sel=S.cards.length-1}
+function addImg(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const c=cv(i.width,i.height);c.getContext('2d').drawImage(i,0,0);push(c,f.name);r()};i.onerror=r;i.src=URL.createObjectURL(f)})}
+async function addPdf(f){
+ if(!window.pdfjsLib)return alert('PDF ke liye pehli baar internet chahiye (pdf.js load nahi hua).');
+ if(!pdfjsLib.GlobalWorkerOptions.workerSrc){const t=await(await fetch(WURL)).text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:'text/javascript'}))}
+ const data=new Uint8Array(await f.arrayBuffer());let pw,pdf;
+ for(;;){try{pdf=await pdfjsLib.getDocument({data:data.slice(),password:pw}).promise;break}
+  catch(e){if(e.name==='PasswordException'){pw=prompt('PDF password:');if(pw===null)return}else return alert(e.message)}}
+ for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n),vp=pg.getViewport({scale:3.5}),c=cv(vp.width,vp.height);
+  await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;push(c,f.name+' p'+n)}}
+async function addFiles(fs){for(const f of fs)/\.pdf$/i.test(f.name)||f.type==='application/pdf'?await addPdf(f):await addImg(f);S.page=0;render()}
+function homog(d,s){const A=[];for(let i=0;i<4;i++){const[x,y]=d[i],[u,v]=s[i];A.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v])}
+ for(let i=0;i<8;i++){let m=i;for(let r=i+1;r<8;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];
+  for(let r=0;r<8;r++){if(r===i)continue;const f=A[r][i]/A[i][i];for(let c=i;c<=8;c++)A[r][c]-=f*A[i][c]}}
+ return A.map((r,i)=>r[8]/r[i])}
+function warp(k,W,H){const key=W+'x'+H+JSON.stringify(k.pts);if(k.wk===key)return k.w;
+ const h=homog([[0,0],[W,0],[W,H],[0,H]],k.pts),sc=k.src,sw=sc.width,sh=sc.height;
+ if(!k.sd)k.sd=sc.getContext('2d').getImageData(0,0,sw,sh).data;const sd=k.sd,o=cv(W,H),oc=o.getContext('2d'),id=oc.createImageData(W,H),q=id.data;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=h[6]*x+h[7]*y+1,u=(h[0]*x+h[1]*y+h[2])/d,v=(h[3]*x+h[4]*y+h[5])/d,x0=Math.floor(u),y0=Math.floor(v),i=(y*W+x)*4;
+  q[i+3]=255;if(x0<0||y0<0||x0>=sw-1||y0>=sh-1){q[i]=q[i+1]=q[i+2]=255;continue}
+  const fx=u-x0,fy=v-y0,p=(y0*sw+x0)*4,n=p+sw*4;
+  for(let c=0;c<3;c++)q[i+c]=(sd[p+c]*(1-fx)+sd[p+4+c]*fx)*(1-fy)+(sd[n+c]*(1-fx)+sd[n+4+c]*fx)*fy}
+ oc.putImageData(id,0,0);k.w=o;k.wk=key;return o}
+function proc(k,W,H){const a=k.adj,key=W+'x'+H+JSON.stringify(k.pts)+JSON.stringify(a)+$('#bd').checked+$('#bc').value+$('#bt').value;
+ if(k.pk===key)return k.p;const w=warp(k,W,H),o=cv(W,H),x=o.getContext('2d');
+ x.filter=`brightness(${100+a.b}%) contrast(${100+a.c}%) saturate(${100+a.s}%)`+(a.m==='gray'?' grayscale(1)':a.m==='magic'?' grayscale(1) contrast(230%) brightness(112%)':'');
+ x.drawImage(w,0,0);x.filter='none';
+ if($('#bd').checked){const t=+$('#bt').value;x.strokeStyle=$('#bc').value;x.lineWidth=t;x.strokeRect(t/2,t/2,W-t,H-t)}
+ k.p=o;k.pk=key;return o}
+function lay(){const w=+$('#cw').value,h=+$('#ch').value,m=+$('#mg').value,g=+$('#gp').value,pairs=$('#lm').value==='pairs';
+ const cols=pairs?2:Math.max(1,Math.floor((210-2*m+g)/(w+g)));let rows=Math.max(1,Math.floor((297-2*m+g)/(h+g)));if(pairs)rows=Math.min(rows,5);
+ const per=cols*rows;return{w,h,m,g,cols,rows,per,x0:(210-(cols*w+(cols-1)*g))/2,pages:Math.max(1,Math.ceil(S.cards.length/per))}}
+function drawPage(p,c){const L=lay();c.width=mm(210);c.height=mm(297);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ x.save();if($('#mir').checked){x.translate(c.width,0);x.scale(-1,1)}
+ for(let i=0;i<L.per;i++){const k=S.cards[p*L.per+i];if(!k)break;const r=Math.floor(i/L.cols),q=i%L.cols;
+  x.drawImage(proc(k,mm(L.w),mm(L.h)),mm(L.x0+q*(L.w+L.g)),mm(L.m+r*(L.h+L.g)))}x.restore()}
+function draw(){const L=lay();S.page=Math.max(0,Math.min(S.page,L.pages-1));$('#pg').textContent=`Page ${S.page+1} / ${L.pages}  (${L.per} cards per page)`;drawPage(S.page,$('#pv'))}
+function list(){const el=$('#list'),pairs=$('#lm').value==='pairs';el.innerHTML='';$('#cnt').textContent='('+S.cards.length+')';
+ S.cards.forEach((k,i)=>{const d=document.createElement('div');d.className='c'+(i===S.sel?' s':'');
+  const t=cv(140,92),x=t.getContext('2d');x.drawImage(k.src,0,0,140,92);
+  const lb=pairs?`Set ${Math.floor(i/2)+1} · ${i%2?'Back':'Front'}`:`Card ${i+1}`;
+  d.append(t);const m=document.createElement('div');m.innerHTML=`<b>${lb}</b><br>${k.name}`;d.append(m);const bx=document.createElement('div');bx.className='bt';d.append(bx);
+  [['✂',()=>crop(i)],['↑',()=>mv(i,-1)],['↓',()=>mv(i,1)],['✕',()=>{S.cards.splice(i,1);S.sel=Math.min(S.sel,S.cards.length-1);render()}]].forEach(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=e=>{e.stopPropagation();f()};bx.append(b)});
+  d.onclick=()=>{S.sel=i;render()};el.append(d)})}
+function mv(i,d){const j=i+d;if(j<0||j>=S.cards.length)return;[S.cards[i],S.cards[j]]=[S.cards[j],S.cards[i]];S.sel=j;render()}
+function sync(){const k=S.cards[S.sel],a=k?k.adj:{b:0,c:0,s:0,m:'orig'};$('#ab').value=a.b;$('#ac').value=a.c;$('#as').value=a.s;$('#am').value=a.m;$('#vb').textContent=a.b;$('#vc').textContent=a.c;$('#vs').textContent=a.s}
+function render(){list();sync();draw()}
+/* crop editor */
+let ck=null,cp=null,cs=1,drag=-1;
+function crop(i){ck=S.cards[i];cp=ck.pts.map(p=>p.slice());$('#md').style.display='flex';cdraw()}
+function cdraw(){const c=$('#cc'),w=ck.src.width,h=ck.src.height;cs=Math.min((innerWidth*.92)/w,(innerHeight*.75)/h);c.width=w*cs;c.height=h*cs;
+ const x=c.getContext('2d');x.drawImage(ck.src,0,0,c.width,c.height);x.beginPath();cp.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*cs,p[1]*cs));x.closePath();
+ x.strokeStyle='#4fc79b';x.lineWidth=2;x.stroke();cp.forEach(p=>{x.fillStyle='#fff';x.strokeStyle='#0f6b4f';x.beginPath();x.arc(p[0]*cs,p[1]*cs,9,0,7);x.fill();x.stroke()})}
+const pos=e=>{const r=$('#cc').getBoundingClientRect();return[(e.clientX-r.left)/r.width*$('#cc').width/cs,(e.clientY-r.top)/r.height*$('#cc').height/cs]};
+$('#cc').onpointerdown=e=>{const[x,y]=pos(e);let b=1e9;cp.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<b){b=d;drag=i}});$('#cc').setPointerCapture(e.pointerId)};
+$('#cc').onpointermove=e=>{if(drag<0)return;const[x,y]=pos(e);cp[drag]=[Math.max(0,Math.min(ck.src.width,x)),Math.max(0,Math.min(ck.src.height,y))];cdraw()};
+$('#cc').onpointerup=()=>drag=-1;
+$('#mA').onclick=()=>{cp=autoPts(ck.src);cdraw()};$('#mF').onclick=()=>{cp=full(ck.src);cdraw()};
+$('#mR').onclick=()=>{const s=ck.src,h=s.height,n=cv(h,s.width),x=n.getContext('2d');x.translate(h,0);x.rotate(Math.PI/2);x.drawImage(s,0,0);
+ const r=p=>[h-p[1],p[0]];cp=[r(cp[3]),r(cp[0]),r(cp[1]),r(cp[2])];ck.src=n;ck.sd=null;ck.wk=null;cdraw()};
+$('#mC').onclick=()=>{$('#md').style.display='none'};
+$('#mD').onclick=()=>{ck.pts=cp;$('#md').style.display='none';render()};
+/* events */
+$('#pick').onclick=()=>$('#fi').click();$('#fi').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('#drop').ondragover=e=>e.preventDefault();$('#drop').ondrop=e=>{e.preventDefault();addFiles(e.dataTransfer.files)};
+$('#ps').onchange=e=>{const v=e.target.value;if(v!=='custom'){const[w,h]=v.split(',');$('#cw').value=w;$('#ch').value=h;if(w==='210'){$('#mg').value=0;$('#gp').value=0}else if(+$('#mg').value===0){$('#mg').value=5;$('#gp').value=4}}render()};
+['lm','cw','ch','mg','gp','mir','bd','bc','bt'].forEach(id=>$('#'+id).oninput=render);
+const setA=()=>{const k=S.cards[S.sel];if(!k)return;k.adj={b:+$('#ab').value,c:+$('#ac').value,s:+$('#as').value,m:$('#am').value};sync();draw()};
+['ab','ac','as','am'].forEach(id=>$('#'+id).oninput=setA);
+$('#aap').onclick=()=>{const k=S.cards[S.sel];if(k){S.cards.forEach(c=>c.adj={...k.adj});render()}};
+$('#ars').onclick=()=>{const k=S.cards[S.sel];if(k){k.adj={b:0,c:0,s:0,m:'orig'};render()}};
+$('#aall').onclick=()=>{S.cards.forEach(k=>k.pts=autoPts(k.src));render()};
+$('#clr').onclick=()=>{if(confirm('Sab cards hata dein?')){S.cards=[];S.sel=-1;render()}};
+$('#pp').onclick=()=>{S.page--;draw()};$('#pn').onclick=()=>{S.page++;draw()};
+function dl(u,n){const a=document.createElement('a');a.href=u;a.download=n;a.click()}
+$('#ej').onclick=()=>{const L=lay(),t=cv(1,1);for(let p=0;p<L.pages;p++){drawPage(p,t);dl(t.toDataURL('image/jpeg',.95),`id-cards-page${p+1}.jpg`)}draw()};
+$('#ef').onclick=()=>{if(!window.jspdf)return alert('PDF save ke liye internet chahiye; Print > Save as PDF use karein.');const L=lay(),t=cv(1,1),d=new jspdf.jsPDF('p','mm','a4');
+ for(let p=0;p<L.pages;p++){drawPage(p,t);if(p)d.addPage();d.addImage(t.toDataURL('image/jpeg',.95),'JPEG',0,0,210,297)}d.save('id-cards.pdf');draw()};
+$('#ep').onclick=()=>{const L=lay(),t=cv(1,1);let h='<style>@page{size:A4;margin:0}body{margin:0}img{width:210mm;height:297mm;display:block;page-break-after:always}</style>';
+ for(let p=0;p<L.pages;p++){drawPage(p,t);h+=`<img src="${t.toDataURL('image/jpeg',.95)}">`}draw();
+ const w=open('');w.document.write(h);w.document.close();w.onload=()=>w.print();setTimeout(()=>w.print(),600)};
+render();
+</script></body></html>
